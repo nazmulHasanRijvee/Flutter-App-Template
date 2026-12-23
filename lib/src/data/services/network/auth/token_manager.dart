@@ -50,10 +50,6 @@ class TokenManager {
     return _refreshToken;
   }
 
-  /// True if an active session exists (i.e. refresh token is present).
-  /// Returns false once a logout occurs or a refresh definitively fails.
-  bool get hasSession => _refreshToken != null;
-
   Future<bool> saveTokens({
     required String access,
     String? refresh,
@@ -90,7 +86,7 @@ class TokenManager {
     _sessionController.add(false);
   }
 
-  /// Closes the session broadcast controller and _refreshDio's socket pool.
+  /// Closes the session broadcast controller.
   void dispose() {
     _sessionController.close();
   }

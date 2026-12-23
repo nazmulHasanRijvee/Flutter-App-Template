@@ -7,8 +7,8 @@ class TokenRefreshInterceptor extends Interceptor {
     required this.baseUrl,
     required this.refreshEndpoint,
     required this.tokenManager,
-    required this.dio
-    }) : _refreshDio = Dio(
+    required this.dio,
+  }) : _refreshDio = Dio(
          BaseOptions(
            baseUrl: baseUrl,
            connectTimeout: const Duration(seconds: 15),
@@ -16,148 +16,122 @@ class TokenRefreshInterceptor extends Interceptor {
          ),
        );
 
+  static const _retryKey = 'auth_retry';
+
   final String baseUrl;
   final String refreshEndpoint;
-  final Dio _refreshDio;
   final TokenManager tokenManager;
   final Dio dio;
+  final Dio _refreshDio;
 
-  bool _isRefreshing = false;
-  final List<_QueuedRequest> _queue = [];
+  Future<String?>? _refreshFuture;
+
+  void dispose() => _refreshDio.close();
 
   @override
-  void onError(DioException err, ErrorInterceptorHandler handler) async {
-    final statusCode = err.response?.statusCode;
-    final options = err.requestOptions;
-
-    if (_shouldHandleError(statusCode, options)) {
-      await _handleUnauthorizedError(err, handler);
-      return;
-    }
-
-    handler.next(err);
-  }
-
-  bool _shouldHandleError(int? statusCode, RequestOptions options) {
-    return statusCode == 401 && options.extra['retry'] != true;
-  }
-
-  Future<void> _handleUnauthorizedError(
+  Future<void> onError(
     DioException err,
     ErrorInterceptorHandler handler,
   ) async {
-    if (_isRefreshing) {
-      _queue.add(_QueuedRequest(error: err, handler: handler));
+    if (!_shouldRefresh(err)) {
+      handler.next(err);
       return;
     }
 
-    _isRefreshing = true;
+    final newToken = await _getNewAccessToken(err);
+
+    if (newToken == null) {
+      handler.next(err);
+      return;
+    }
 
     try {
-      final newToken = await _refreshAccessToken();
+      final response = await _retry(err.requestOptions, newToken);
 
-      await _retryFailedRequest(err.requestOptions, handler, newToken);
-      await _retryQueuedRequests(newToken);
-    } catch (e) {
-      await _handleRefreshFailure(err, handler);
-    } finally {
-      _isRefreshing = false;
-      _queue.clear();
+      handler.resolve(response);
+    } on DioException catch (retryError) {
+      handler.next(retryError);
     }
   }
 
-  Future<String> _refreshAccessToken() async {
-    final currentEpoch = tokenManager.sessionEpoch;
+  bool _shouldRefresh(DioException err) {
+    final options = err.requestOptions;
+
+    return err.response?.statusCode == 401 &&
+        options.extra[_retryKey] != true &&
+        options.headers['Authorization'] != null &&
+        options.path != refreshEndpoint;
+  }
+
+  Future<String?> _getNewAccessToken(DioException err) {
+    return _refreshFuture ??= _refreshAccessToken(err).whenComplete(() {
+      _refreshFuture = null;
+    });
+  }
+
+  Future<String?> _refreshAccessToken(DioException err) async {
+    // Another request may have already refreshed the token while this one was in flight.
+    final currentToken = await tokenManager.accessToken;
+    final failedAuth = err.requestOptions.headers['Authorization'];
+
+    if (currentToken != null &&
+        currentToken.isNotEmpty &&
+        failedAuth != 'Bearer $currentToken') {
+      return currentToken;
+    }
+
+    final epoch = tokenManager.sessionEpoch;
     final refreshToken = await tokenManager.refreshToken;
-    
-    if (refreshToken == null) {
-      throw DioException(
-        requestOptions: RequestOptions(),
-        error: 'No refresh token available',
-      );
+
+    if (refreshToken == null || refreshToken.isEmpty) {
+      await _clearSessionIfCurrent(epoch);
+      return null;
     }
 
-    final refreshResp = await _refreshDio.fetch(
-      RequestOptions(
-        baseUrl: baseUrl,
-        path: refreshEndpoint,
-        method: 'GET',
-        headers: {'Authorization': 'Bearer $refreshToken'},
-      ),
-    );
-
-    if (refreshResp.statusCode != 200) {
-      throw DioException(
-        requestOptions: RequestOptions(),
-        error:
-            'Refresh token request failed with status: '
-            '${refreshResp.statusCode}',
+    try {
+      final response = await _refreshDio.get<dynamic>(
+        refreshEndpoint,
+        options: Options(headers: {'Authorization': 'Bearer $refreshToken'}),
       );
-    }
 
-    final newToken = refreshResp.data['data']['accessToken'] as String;
-    final saved = await tokenManager.saveTokens(
-      access: newToken,
-      expectedEpoch: currentEpoch,
-    );
+      final data = response.data;
+      final newAccess = data is Map<String, dynamic>
+          ? data['accessToken']
+          : null;
+      final newRefresh = data is Map<String, dynamic>
+          ? data['refreshToken']
+          : null;
 
-    if (!saved) {
-      throw DioException(
-        requestOptions: RequestOptions(),
-        error: 'Session was invalidated during token refresh',
-      );
-    }
-
-    return newToken;
-  }
-
-  Future<void> _retryFailedRequest(
-    RequestOptions options,
-    ErrorInterceptorHandler handler,
-    String newToken,
-  ) async {
-    options.headers['Authorization'] = 'Bearer $newToken';
-    options.extra['retry'] = true;
-
-    final retryResponse = await dio.fetch(options);
-    handler.resolve(retryResponse);
-  }
-
-  Future<void> _retryQueuedRequests(String newToken) async {
-    for (final queuedRequest in _queue) {
-      try {
-        await _retryFailedRequest(
-          queuedRequest.error.requestOptions,
-          queuedRequest.handler,
-          newToken,
-        );
-      } on DioException catch (e) {
-        queuedRequest.handler.reject(e);
+      if (newAccess is! String || newAccess.isEmpty) {
+        return null;
       }
+
+      final saved = await tokenManager.saveTokens(
+        access: newAccess,
+        refresh: newRefresh is String ? newRefresh : null,
+        expectedEpoch: epoch,
+      );
+
+      return saved ? newAccess : null;
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      
+      if (status == 401 || status == 403) {
+        await _clearSessionIfCurrent(epoch);
+      }
+      return null;
     }
   }
 
-  Future<void> _handleRefreshFailure(
-    DioException originalError,
-    ErrorInterceptorHandler handler,
-  ) async {
-    await tokenManager.clearSession();
-
-    handler.reject(originalError);
-    _rejectQueuedRequests();
-  }
-
-  void _rejectQueuedRequests([DioException? fallbackError]) {
-    for (final queued in _queue) {
-      queued.handler.reject(fallbackError ?? queued.error);
+  Future<void> _clearSessionIfCurrent(int epoch) async {
+    if (epoch == tokenManager.sessionEpoch) {
+      await tokenManager.clearSession();
     }
   }
 
-}
-
-class _QueuedRequest {
-  const _QueuedRequest({required this.error, required this.handler});
-
-  final DioException error;
-  final ErrorInterceptorHandler handler;
+  Future<Response<dynamic>> _retry(RequestOptions options, String newToken) {
+    options.headers['Authorization'] = 'Bearer $newToken';
+    options.extra[_retryKey] = true;
+    return dio.fetch<dynamic>(options);
+  }
 }

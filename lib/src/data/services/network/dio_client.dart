@@ -22,19 +22,23 @@ class DioClient {
     );
 
     final tokenManager = ref.read(tokenManagerProvider);
+    
+    final refreshInterceptor = TokenRefreshInterceptor(
+      // onError: refresh token
+      tokenManager: tokenManager,
+      baseUrl: Endpoints.base,
+      refreshEndpoint: Endpoints.refreshToken,
+      dio: dio,
+    );
+
+    ref.onDispose(refreshInterceptor.dispose);
 
     dio.interceptors.addAll([
       AccessTokenInterceptor(
         // onRequest: attach token
         tokenManager: tokenManager,
       ),
-      TokenRefreshInterceptor(
-        // onError: refresh token
-        tokenManager: tokenManager,
-        baseUrl: Endpoints.base,
-        refreshEndpoint: Endpoints.refreshToken,
-        dio: dio,
-      ),
+      refreshInterceptor,
       if (kDebugMode) // disable logging only in production (release mode)
         // Auth request and response bodies may contain passwords and tokens.
         LogInterceptor(requestBody: false, responseBody: false), // always last
