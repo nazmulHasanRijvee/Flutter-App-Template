@@ -50,6 +50,10 @@ class TokenManager {
     return _refreshToken;
   }
 
+  /// True if an active session exists (i.e. access token is present).
+  /// Returns false once a logout occurs or session is cleared.
+  bool get hasSession => _refreshToken != null && _refreshToken!.isNotEmpty;
+
   Future<bool> saveTokens({
     required String access,
     String? refresh,
@@ -94,6 +98,7 @@ class TokenManager {
   Future<void> _loadTokens() async {
     try {
       _accessToken = await _store.read(TokenKey.access);
+      
       _refreshToken = await _store.read(TokenKey.refresh);
     } catch (error, stackTrace) {
       AppLogger.error(
