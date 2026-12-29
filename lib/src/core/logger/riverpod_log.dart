@@ -29,6 +29,6 @@ base class RiverpodObserver extends ProviderObserver {
     Object error,
     StackTrace stackTrace,
   ) {
-    AppLogger.error('Provider ${context.provider} threw $error at $stackTrace');
+    AppLogger.error('Provider ${context.provider} threw $error', stackTrace: stackTrace);
   }
 }
