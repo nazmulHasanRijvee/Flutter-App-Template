@@ -1,7 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-
 class EmailValidation {
-  static String? validate(BuildContext context, String? value) {
+  static String? validate(String? value) {
     final emailRegex = RegExp(r'^[\w-\.]+(\+[\w-\.]+)?@([\w-]+\.)+[\w-]{2,4}$');
 
     if (value == null) return null;

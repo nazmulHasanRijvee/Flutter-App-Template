@@ -81,7 +81,7 @@ class _Primitive {
   /// Figma: "Icon / Dark" -> dark mode icon color
   static const Color iconDark = Color(0xFFFFFFFF);
 
-  /// Figma: "Unselected / Inactive" -> unselected tabs, navigation & disabled (AppColors.textSecondary)
+  /// Figma: "Unselected / Inactive" -> unselected tabs, navigation & disabled
   static const Color unselected = Color(0xFF9E9E9E);
 
   // ===========================================================================

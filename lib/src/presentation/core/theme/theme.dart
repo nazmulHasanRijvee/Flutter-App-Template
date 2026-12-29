@@ -121,7 +121,7 @@ extension ThemeDataExtension on BuildContext {
   ColorScheme get colorScheme => _theme.colorScheme;
 
   /// Returns CupertionThemeData for Cupertino Library
-  CupertinoThemeData get themeCup => CupertinoTheme.of(this);
+  CupertinoThemeData get themeCuper => CupertinoTheme.of(this);
 
   /// Returns Brightness.light/dark based on light/dark mode
   Brightness get bright => _theme.brightness;

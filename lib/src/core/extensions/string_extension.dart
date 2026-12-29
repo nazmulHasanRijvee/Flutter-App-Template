@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 
 extension StringEx on String {
   String showUntil(int end, [int start = 0]) {
@@ -13,6 +12,7 @@ extension StringEx on String {
     final reg = RegExp(
       r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+",
     );
+
     return reg.hasMatch(this);
   }
 
@@ -21,24 +21,6 @@ extension StringEx on String {
 
   String decodeUri() => Uri.decodeFull(this);
   String encodeUri() => Uri.encodeFull(this);
-
-  /// Tries to convert this String (hex color) into a Flutter Color.
-  /// Returns null if conversion fails.
-  Color? tryParseColor() {
-    if (trim().isEmpty) return null;
-
-    try {
-      String hex = replaceAll('#', '').replaceAll('0x', '');
-
-      hex = hex.padLeft(6, '0');
-      hex = hex.padLeft(8, 'F');
-
-      final value = int.parse('0x$hex');
-      return Color(value);
-    } catch (_) {
-      return null;
-    }
-  }
 }
 
 extension NullableStringEx on String? {
@@ -51,9 +33,7 @@ extension NullableStringEx on String? {
   /// trimmed value or null
   String? get trimmedOrNull {
     final value = this?.trim();
+
     return (value?.isEmpty == true) ? null : value;
   }
-
-  /// safe length
-  int get safeLength => this?.length ?? 0;
 }

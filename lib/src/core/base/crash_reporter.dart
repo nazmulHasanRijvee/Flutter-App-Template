@@ -11,6 +11,7 @@ part "reporters/firebase_crashlytics_reporter.dart";
 /// telemetry service.
 abstract interface class CrashReporter {
   void recordFlutterError(FlutterErrorDetails details, {bool fatal = false});
+  
   void recordError(dynamic message, Object error, StackTrace? stackTrace);
 }
 

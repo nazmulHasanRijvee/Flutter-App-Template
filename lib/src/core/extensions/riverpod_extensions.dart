@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 
-/// Bridges a synchronous provider to a [ValueListenable] — the shape
+/// Bridges a synchronous provider to a [ValueListenable] which is the shape
 /// `GoRouter.refreshListenable` expects.
 ///
 /// The returned notifier and its provider subscription live as long as
@@ -12,7 +12,7 @@ import 'package:flutter_riverpod/misc.dart';
 /// subscription per invocation that a `keepAlive` provider never
 /// releases.
 ///
-/// Synchronous providers only — an async provider has no current value
+/// Synchronous providers only. An async provider has no current value
 /// to seed the notifier with.
 extension RefAsListenable on Ref {
   ValueListenable<T> asListenable<T>(ProviderBase<T> provider) {
@@ -26,6 +26,7 @@ extension RefAsListenable on Ref {
 
     onResume(() {
       final latestValue = read(provider);
+
       if (valueNotifier.value != latestValue) {
         valueNotifier.value = latestValue;
       }
@@ -33,6 +34,7 @@ extension RefAsListenable on Ref {
 
     onDispose(() {
       providerSubscription.close();
+
       valueNotifier.dispose();
     });
 
