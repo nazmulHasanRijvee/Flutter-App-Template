@@ -50,11 +50,10 @@ class _AppBottomNavBarState extends State<AppBottomNavBar> {
   @override
   Widget build(BuildContext context) {
     final currentIndex = _selectedIndex;
-    final isDark = context.isDark;
 
     return PopScope(
       canPop: false,
-      onPopInvokedWithResult: (didPop, _) async {
+      onPopInvokedWithResult: (bool didPop, result) async {
         if (!didPop) await _onBackPressed();
       },
       child: Scaffold(
@@ -72,7 +71,7 @@ class _AppBottomNavBarState extends State<AppBottomNavBar> {
               border: Border.all(color: context.color.border, width: 8.r),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
+                  color: Colors.black.withValues(alpha: context.isDark ? 0.2 : 0.04),
                   blurRadius: 16,
                   spreadRadius: 2,
                   offset: const Offset(0, 8),

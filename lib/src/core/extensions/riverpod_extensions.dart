@@ -41,3 +41,10 @@ extension RefAsListenable on Ref {
     return valueNotifier;
   }
 }
+
+void main () {
+  sayHello();
+  
+}
+
+void sayHello () {}
