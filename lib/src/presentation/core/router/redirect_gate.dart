@@ -22,9 +22,12 @@ abstract final class RedirectGate {
   static String? redirect(String path, Routes gate) {
     return switch (gate) {
       Routes.splash => path == Routes.splash.path ? null : Routes.splash.path,
+      
       Routes.onboarding =>
         path == Routes.onboarding.path ? null : Routes.onboarding.path,
+
       Routes.login => _isAuthFlowPath(path) ? null : Routes.login.path,
+
       _ => _isGateOnlyPath(path) ? Routes.homeScreen.path : null,
     };
   }

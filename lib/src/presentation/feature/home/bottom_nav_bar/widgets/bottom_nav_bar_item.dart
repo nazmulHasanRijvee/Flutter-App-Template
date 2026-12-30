@@ -2,29 +2,23 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
-class BottomNavBarItem extends StatefulWidget {
-  final int index;
-  final String asset;
-  final String label;
-  final bool isSelected;
-  final Color itemBgColor;
-  final Color activeGreenCircleColor;
-  final Color inactiveIconColor;
-  final Color activeTextColors;
-  final VoidCallback onTap;
+import '../../../../core/theme/theme.dart';
 
+class BottomNavBarItem extends StatefulWidget {
   const BottomNavBarItem({
     super.key,
     required this.index,
     required this.asset,
     required this.label,
     required this.isSelected,
-    required this.itemBgColor,
-    required this.activeGreenCircleColor,
-    required this.inactiveIconColor,
-    required this.activeTextColors,
     required this.onTap,
   });
+
+  final int index;
+  final String asset;
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
 
   @override
   State<BottomNavBarItem> createState() => _BottomNavBarItemState();
@@ -89,6 +83,7 @@ class _BottomNavBarItemState extends State<BottomNavBarItem>
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.color;
     final textWidth = _getTextWidth(widget.label);
 
     // Dynamically calculate the active width of the pill container
@@ -104,7 +99,7 @@ class _BottomNavBarItemState extends State<BottomNavBarItem>
         width: itemWidth,
         height: 48.h,
         decoration: BoxDecoration(
-          color: widget.itemBgColor,
+          color: colors.border,
           borderRadius: BorderRadius.circular(24.h),
         ),
         child: ClipRRect(
@@ -131,7 +126,7 @@ class _BottomNavBarItemState extends State<BottomNavBarItem>
                   height: 38.h,
                   decoration: BoxDecoration(
                     color: widget.isSelected
-                        ? widget.activeGreenCircleColor
+                        ? colors.bottomNavBar.selectedItem
                         : Colors.transparent,
                     shape: BoxShape.circle,
                   ),
@@ -141,8 +136,8 @@ class _BottomNavBarItemState extends State<BottomNavBarItem>
                       height: 20.h,
                       colorFilter: ColorFilter.mode(
                         widget.isSelected
-                            ? Colors.white
-                            : widget.inactiveIconColor,
+                            ? colors.onPrimary
+                            : colors.bottomNavBar.unselectedItem,
                         BlendMode.srcIn,
                       ),
                     ),
@@ -179,7 +174,7 @@ class _BottomNavBarItemState extends State<BottomNavBarItem>
                         style: TextStyle(
                           fontSize: 12.sp,
                           fontWeight: FontWeight.w400,
-                          color: widget.activeTextColors,
+                          color: colors.text.primary,
                           letterSpacing: 0.2,
                         ),
                       ),

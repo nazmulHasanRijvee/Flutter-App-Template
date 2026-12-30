@@ -10,7 +10,7 @@ class LocaleRepositoryImpl implements LocaleRepository {
 
   @override
   Future<void> setLanguage(String language) async {
-    await local.save(CacheKey.language, language);
+    await local.save<String>(CacheKey.language, language);
   }
 
   @override
@@ -21,5 +21,6 @@ class LocaleRepositoryImpl implements LocaleRepository {
 
 final localeRepositoryProvider = Provider<LocaleRepository>((ref) {
   final cache = ref.watch(cacheServiceProvider);
+  
   return LocaleRepositoryImpl(cache);
 });

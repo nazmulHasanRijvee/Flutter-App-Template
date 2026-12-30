@@ -2,9 +2,9 @@ part of '../router.dart';
 
 StatefulShellRoute _shellRoutes(Ref ref) {
   return StatefulShellRoute.indexedStack(
-    builder: (context, state, navigationShell) {
+    builder: (BuildContext context, GoRouterState state, navigationShell) {
       return Consumer(
-        builder: (context, ref, _) {
+        builder: (context, ref, child) {
           return AppBottomNavBar(
             key: const ValueKey('bottom-nav'),
             navigationShell: navigationShell,
@@ -26,6 +26,7 @@ List<StatefulShellBranch> bottomBranches = [
       ),
     ],
   ),
+
   // Chat (Habit)
   StatefulShellBranch(
     routes: [
@@ -35,6 +36,7 @@ List<StatefulShellBranch> bottomBranches = [
       ),
     ],
   ),
+
   // Community (Study)
   StatefulShellBranch(
     routes: [

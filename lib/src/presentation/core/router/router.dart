@@ -11,7 +11,7 @@ import '../../feature/auth/register_screen/view/register_screen.dart';
 import '../../feature/auth/login_screen/view/login_screen.dart';
 import '../../feature/auth/email_verification/view/email_verification_screen.dart';
 import '../../feature/community/community_screen/view/community_screen.dart';
-import '../../feature/home/bottom_nav_bar/view/bottom_nav_bar.dart';
+import '../../feature/home/bottom_nav_bar/view/app_bottom_nav_bar.dart';
 import '../../feature/home/home_screen/view/home_screen.dart';
 import '../../feature/onboarding/view/start_today_screen.dart';
 import '../../feature/splash/splash_screen/view/splash_screen.dart';

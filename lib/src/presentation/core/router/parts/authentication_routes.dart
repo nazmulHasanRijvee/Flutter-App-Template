@@ -17,6 +17,7 @@ List<GoRoute> _authenticationRoutes(Ref ref) {
             key: ValueKey(Routes.register.name),
           ),
         ),
+
         GoRoute(
           path: Routes.resetPassScreen.path,
           name: Routes.resetPassScreen.name,
@@ -29,6 +30,7 @@ List<GoRoute> _authenticationRoutes(Ref ref) {
               pageBuilder: (context, state) =>
                   const MaterialPage(child: EmailVerificationScreen()),
             ),
+            
             GoRoute(
               path: Routes.createNewPassScreen.path,
               name: Routes.createNewPassScreen.name,

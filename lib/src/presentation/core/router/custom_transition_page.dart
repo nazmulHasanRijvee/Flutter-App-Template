@@ -21,7 +21,8 @@ CustomTransitionPage buildTransitionPage({
     key: key,
     transitionDuration: duration,
     child: child,
-    transitionsBuilder: (_, animation, _, child) {
+    transitionsBuilder: (context, animation, _, child) {
+
       switch (type) {
         case AppTransitionType.rightToLeft:
           return SlideTransition(
@@ -29,6 +30,7 @@ CustomTransitionPage buildTransitionPage({
               begin: const Offset(1, 0),
               end: Offset.zero,
             ).animate(animation),
+
             child: FadeTransition(opacity: animation, child: child),
           );
 
@@ -38,6 +40,7 @@ CustomTransitionPage buildTransitionPage({
               begin: const Offset(-1, 0),
               end: Offset.zero,
             ).animate(animation),
+
             child: FadeTransition(opacity: animation, child: child),
           );
 
@@ -47,6 +50,7 @@ CustomTransitionPage buildTransitionPage({
               begin: const Offset(0, 1),
               end: Offset.zero,
             ).animate(animation),
+
             child: FadeTransition(opacity: animation, child: child),
           );
 
@@ -56,6 +60,7 @@ CustomTransitionPage buildTransitionPage({
               begin: const Offset(0, -1),
               end: Offset.zero,
             ).animate(animation),
+
             child: FadeTransition(opacity: animation, child: child),
           );
 
@@ -65,6 +70,7 @@ CustomTransitionPage buildTransitionPage({
         case AppTransitionType.scale:
           return ScaleTransition(
             scale: Tween(begin: 0.9, end: 1.0).animate(animation),
+            
             child: FadeTransition(opacity: animation, child: child),
           );
 

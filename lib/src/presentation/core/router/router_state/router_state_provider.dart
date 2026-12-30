@@ -28,6 +28,7 @@ final routerStateProvider = Provider<Routes>((ref) {
   if (!ref.watch(onboardingStatusProvider)) return Routes.onboarding;
 
   final session = ref.watch(sessionStatusProvider);
+  
   return switch (session) {
     AsyncData(value: SessionStatus.authenticated) => Routes.homeScreen,
     AsyncData() => Routes.login,

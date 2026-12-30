@@ -21,7 +21,7 @@ class DioClient {
       ),
     );
 
-    final tokenManager = ref.read(tokenManagerProvider);
+    final tokenManager = ref.watch(tokenManagerProvider);
     
     final refreshInterceptor = TokenRefreshInterceptor(
       // onError: refresh token

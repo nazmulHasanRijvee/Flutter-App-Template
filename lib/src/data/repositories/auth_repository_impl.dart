@@ -27,6 +27,7 @@ class AuthenticationRepositoryImpl implements AuthenticationRepository {
 
     await Api.call(
       action: remote.login({'username': username, 'password': password}),
+
       onSuccess: (data) async {
         await tokens.saveTokens(
           access: data['accessToken'] as String,
@@ -44,6 +45,7 @@ class AuthenticationRepositoryImpl implements AuthenticationRepository {
 
         loggedIn = true;
       },
+
       onError: (_) {},
     );
 
@@ -51,7 +53,7 @@ class AuthenticationRepositoryImpl implements AuthenticationRepository {
   }
 
   Future<void> _saveSession() async {
-    await local.save(CacheKey.isLoggedIn, true);
+    await local.save<bool>(CacheKey.isLoggedIn, true);
   }
 
   @override
@@ -75,21 +77,28 @@ class AuthenticationRepositoryImpl implements AuthenticationRepository {
     if (!remembered && hasSession) {
       await tokens.clearSession();
     }
+    
     return remembered;
   }
 
   @override
   Future<bool> logout() async {
     await local.remove([CacheKey.isLoggedIn, CacheKey.rememberMe]);
+
     await tokens.clearSession();
+
     return true;
   }
 }
 
 final authRepositoryProvider = Provider<AuthenticationRepository>((ref) {
+  final restClient = ref.watch(restClientProvider);
+  final cacheService = ref.watch(cacheServiceProvider);
+  final tokenManager = ref.watch(tokenManagerProvider);
+
   return AuthenticationRepositoryImpl(
-    remote: ref.watch(restClientProvider),
-    local: ref.watch(cacheServiceProvider),
-    tokens: ref.watch(tokenManagerProvider),
+    remote: restClient,
+    local: cacheService,
+    tokens: tokenManager,
   );
 });

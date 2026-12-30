@@ -12,7 +12,7 @@ class RouterRepositoryImpl extends RouterRepository {
 
   @override
   bool isOnboardingCompleted() {
-    return cacheService.get(CacheKey.isOnBoardingCompleted) ?? false;
+    return cacheService.get<bool>(CacheKey.isOnBoardingCompleted) ?? false;
   }
 
   @override
@@ -27,12 +27,13 @@ class RouterRepositoryImpl extends RouterRepository {
 
   @override
   Future<void> saveOnboardingAsCompleted() async {
-    await cacheService.save(CacheKey.isOnBoardingCompleted, true);
+    await cacheService.save<bool>(CacheKey.isOnBoardingCompleted, true);
   }
 }
 
 final routerRepoProvider = Provider<RouterRepository>((ref) {
   final cacheService = ref.watch(cacheServiceProvider);
   final tokenManager = ref.watch(tokenManagerProvider);
+  
   return RouterRepositoryImpl(cacheService: cacheService, tokens: tokenManager);
 });

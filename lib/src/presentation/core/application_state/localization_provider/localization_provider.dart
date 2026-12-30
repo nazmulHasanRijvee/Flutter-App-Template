@@ -12,12 +12,15 @@ class LocalizationNotifier extends Notifier<Locale> {
 
   Future<void> changeLocale(Locale locale) async {
     final repo = ref.read(localeRepositoryProvider);
+
     await repo.setLanguage(locale.languageCode);
+    
     state = locale;
   }
 
   Future<void> setCurrentLocale() async {
     final repo = ref.read(localeRepositoryProvider);
+
     final language = await repo.getLanguage();
     state = Locale(language);
   }

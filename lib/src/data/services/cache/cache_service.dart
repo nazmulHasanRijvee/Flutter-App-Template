@@ -31,5 +31,6 @@ final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
 
 final cacheServiceProvider = Provider<CacheService>((ref) {
   final prefs = ref.watch(sharedPreferencesProvider);
+  
   return SharedPreferencesService(prefs);
 });
