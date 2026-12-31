@@ -1,8 +1,10 @@
 {
-    "editor.fontSize": 17.25,
-    "files.autoSave": "afterDelay",
-    "window.zoomLevel": 0,
-    "workbench.colorTheme": "Default Dark+",
-    "workbench.preferredDarkColorTheme": "Default Dark+",
-    "workbench.preferredHighContrastColorTheme": "Default Dark+",
+  "files.autoSave": "afterDelay",
+  "window.zoomLevel": 0,
+  "editor.fontSize": 17.25,
+  "editor.fontFamily": "JetBrains Mono, Consolas, 'Courier New', monospace",
+  "editor.lineHeight": 22,
+  "editor.fontWeight": "300",
+  "editor.bracketPairColorization.enabled": true,
+  "workbench.colorTheme": "Dark+",
 }
